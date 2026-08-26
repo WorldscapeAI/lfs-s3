@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 
 	"github.com/nicolas-graves/lfs-s3/api"
 	"github.com/nicolas-graves/lfs-s3/s3adapter"
@@ -86,5 +89,35 @@ func localPath(oid string) (string, error) {
 	if !oidRegex.MatchString(oid) {
 		return "", fmt.Errorf("Invalid lfs object ID %s", oid)
 	}
-	return fmt.Sprintf(".git/lfs/objects/%s/%s/%s", oid[:2], oid[2:4], oid), nil
+	gitDir, err := resolveGitDir()
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s/lfs/objects/%s/%s/%s", gitDir, oid[:2], oid[2:4], oid), nil
+}
+
+// resolveGitDir returns the path to the actual git directory.
+// In a normal repo, .git is a directory. In a submodule or worktree,
+// .git is a file containing "gitdir: <path>" pointing to the real git dir.
+func resolveGitDir() (string, error) {
+	info, err := os.Lstat(".git")
+	if err != nil {
+		return "", fmt.Errorf("cannot stat .git: %w", err)
+	}
+	if info.IsDir() {
+		return ".git", nil
+	}
+	data, err := os.ReadFile(".git")
+	if err != nil {
+		return "", fmt.Errorf("cannot read .git file: %w", err)
+	}
+	content := strings.TrimSpace(string(data))
+	if !strings.HasPrefix(content, "gitdir: ") {
+		return "", fmt.Errorf(".git file has unexpected format: %s", content)
+	}
+	gitDir := strings.TrimPrefix(content, "gitdir: ")
+	if !filepath.IsAbs(gitDir) {
+		gitDir = filepath.Clean(gitDir)
+	}
+	return gitDir, nil
 }

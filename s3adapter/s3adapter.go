@@ -51,8 +51,13 @@ func createS3Client(conf *Config) (*s3.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to load AWS config: %v", err)
 	}
-	cfg.BaseEndpoint = aws.String(conf.Endpoint)
-	cfg.Region = conf.Region
+	// Leave unset values to the SDK so shared config and regional endpoint resolution apply.
+	if conf.Endpoint != "" {
+		cfg.BaseEndpoint = aws.String(conf.Endpoint)
+	}
+	if conf.Region != "" {
+		cfg.Region = conf.Region
+	}
 
 	return s3.NewFromConfig(cfg, func(o *s3.Options) {
 		if conf.AccessKeyId != "" {

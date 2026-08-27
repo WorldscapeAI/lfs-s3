@@ -58,7 +58,7 @@ The full list of command-line flags:
 | `--access_key_id`         | S3 Access key ID                                                                                                      |               | False    |
 | `--secret_access_key`     | S3 Secret access key                                                                                                  |               | False    |
 | `--bucket`                | S3 Bucket name                                                                                                        |               | False    |
-| `--endpoint`              | S3 Endpoint                                                                                                           |               | False    |
+| `--endpoint`              | S3 Endpoint. If not provided the default from AWS SDK is used.                                                        |               | True     |
 | `--region`                | S3 Region                                                                                                             |               | True     |
 | `--root_path`             | Path within the bucket under which LFS files are uploaded. Can be empty.                                              |               | True     |
 | `--delete_other_versions` | Whether to delete other (e.g. uploaded using different compression methods) versions of the stored file after upload. | `true`        | False    |

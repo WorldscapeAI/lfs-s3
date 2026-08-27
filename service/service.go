@@ -19,9 +19,6 @@ func Serve(stdin io.Reader, stdout, stderr io.Writer, config *s3adapter.Config) 
 	if config.Bucket == "" {
 		return fmt.Errorf("no bucket set")
 	}
-	if config.Endpoint == "" {
-		return fmt.Errorf("no endpoint set")
-	}
 	if config.Compression == nil {
 		return fmt.Errorf("invalid compression set")
 	}
